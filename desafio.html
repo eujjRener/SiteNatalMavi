@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desafio 🎄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="desafio">
+    <a class="voltar" href="index.html#caminho">← Voltar ao caminho</a>
+    <div class="painel" id="painel"></div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="comum.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const n = parseInt(params.get("n"), 10);
+    const d = CONFIG.desafios[n - 1];
+    const painel = document.getElementById("painel");
+
+    // Se o número for inválido ou o desafio ainda estiver bloqueado, volta para o caminho
+    if (!d || n > getProgresso() + 1) {
+      location.replace("index.html#caminho");
+    } else {
+      document.title = d.titulo + " 🎄";
+      telaIntro();
+    }
+
+    function limpa() { painel.replaceChildren(); }
+    function el(tag, cls, txt) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt) e.textContent = txt;
+      return e;
+    }
+
+    // ---------- 1) Introdução do desafio ----------
+    function telaIntro() {
+      limpa();
+      painel.append(
+        el("span", "emoji-grande", d.emoji),
+        el("h1", "", d.titulo),
+        el("p", "texto", d.intro)
+      );
+      const acoes = el("div", "acoes");
+      const b = el("button", "botao", "Bora! 🎄");
+      b.onclick = () => telaPergunta(0);
+      acoes.appendChild(b);
+      painel.appendChild(acoes);
+    }
+
+    // ---------- 2) Perguntas, uma por vez ----------
+    function telaPergunta(i) {
+      limpa();
+      const q = d.perguntas[i];
+
+      const barra = el("div", "progresso");
+      d.perguntas.forEach((_, k) => barra.appendChild(el("i", k < i ? "ok" : "")));
+      painel.append(barra, el("h2", "pergunta", q.pergunta));
+
+      const lista = el("div", "opcoes");
+      const recado = el("p", "recado");
+      const declaracao = el("div", "declaracao escondido");
+      const acoes = el("div", "acoes escondido");
+
+      q.opcoes.forEach((txt, idx) => {
+        const o = el("button", "opcao", txt);
+        o.onclick = () => {
+          if (idx === q.correta) {
+            o.classList.add("certa");
+            lista.querySelectorAll(".opcao").forEach((x) => (x.disabled = true));
+            recado.className = "recado";
+            recado.textContent = "Acertou! 🎉";
+            declaracao.textContent = q.declaracao;
+            declaracao.classList.remove("escondido");
+            acoes.classList.remove("escondido");
+            chuvaDeCoracoes(14);
+          } else {
+            o.classList.add("errada");
+            o.disabled = true;
+            recado.className = "recado erro";
+            recado.textContent = q.dicaErro;
+          }
+        };
+        lista.appendChild(o);
+      });
+
+      const prox = el("button", "botao", i + 1 < d.perguntas.length ? "Próxima pergunta 💌" : "Ver minha mensagem 💌");
+      prox.onclick = () => (i + 1 < d.perguntas.length ? telaPergunta(i + 1) : telaCarta());
+      acoes.appendChild(prox);
+
+      painel.append(lista, recado, declaracao, acoes);
+    }
+
+    // ---------- 3) Carta ao concluir o desafio ----------
+    function telaCarta() {
+      limpa();
+      // salva o progresso (só avança, nunca volta)
+      if (n > getProgresso()) setProgresso(n);
+
+      const ultimo = n >= CONFIG.desafios.length;
+      painel.append(
+        el("span", "emoji-grande", "💌"),
+        el("h1", "", "Desafio concluído!"),
+        el("p", "carta-desafio", d.cartaFinal)
+      );
+      const acoes = el("div", "acoes");
+      const b = el("a", "botao", ultimo ? "Abrir meu presente final 🎁" : "Próximo desafio 🎄");
+      b.href = ultimo ? "index.html#final" : "index.html#caminho";
+      acoes.appendChild(b);
+      painel.appendChild(acoes);
+      chuvaDeCoracoes(36);
+    }
+  </script>
+</body>
+</html>

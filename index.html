@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feliz Natal 🎄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="hero">
+    <div class="moldura"><div class="miolo" id="heroFoto"></div></div>
+    <h1 id="heroTitulo"></h1>
+    <p class="sub" id="heroSub"></p>
+    <p class="intro" id="heroIntro"></p>
+    <a class="botao" href="#caminho" id="comecar">Começar a aventura 🎁</a>
+    <span class="seta" aria-hidden="true">⌄</span>
+  </header>
+
+  <main>
+    <section class="caminho" id="caminho" aria-label="Desafios"></section>
+    <section class="final" id="final"></section>
+  </main>
+
+  <footer id="rodape"></footer>
+
+  <script src="config.js"></script>
+  <script src="comum.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const prog = getProgresso();
+    const total = CONFIG.desafios.length;
+
+    // ----- Hero -----
+    $("heroFoto").appendChild(fotoOuEmoji(CONFIG.fotoHero, "🎅"));
+    $("heroTitulo").textContent = CONFIG.tituloHero.replace("{nome}", CONFIG.nomeDela);
+    $("heroSub").textContent = CONFIG.subtituloHero;
+    $("heroIntro").textContent = CONFIG.introHero;
+    $("rodape").textContent = "Feito com amor por " + CONFIG.seuNome + " ❤️🎄";
+    if (prog > 0 && prog < total) $("comecar").textContent = "Continuar a aventura 🎁";
+
+    // ----- Caminho de tabuleiro -----
+    const caminho = $("caminho");
+    CONFIG.desafios.forEach((d, i) => {
+      const n = i + 1;
+      const estado = n <= prog ? "feito" : n === prog + 1 ? "atual" : "bloqueado";
+      const no = document.createElement("div");
+      no.className = "no " + estado;
+
+      const casa = document.createElement("div");
+      casa.className = "casa";
+      casa.textContent = estado === "bloqueado" ? "🔒" : estado === "feito" ? "✅" : d.emoji;
+
+      const lado = document.createElement("div");
+      lado.className = "cartao-lado";
+      const link = document.createElement("a");
+      link.href = estado === "bloqueado" ? "#" : "desafio.html?n=" + n;
+      link.setAttribute("aria-label", "Desafio " + n + ": " + d.titulo + (estado === "bloqueado" ? " (bloqueado)" : ""));
+
+      const pol = document.createElement("div");
+      pol.className = "polaroid";
+      const foto = document.createElement("div");
+      foto.className = "foto";
+      foto.appendChild(fotoOuEmoji(d.foto, d.emoji));
+      const h = document.createElement("h3");
+      h.textContent = d.titulo;
+      const p = document.createElement("p");
+      p.textContent = estado === "bloqueado" ? "Termine o desafio anterior para liberar 🔒" : d.resumo;
+      pol.append(foto, h, p);
+      if (estado === "feito") {
+        const s = document.createElement("span");
+        s.className = "selo";
+        s.textContent = "Concluído! 💚";
+        pol.appendChild(s);
+      }
+      link.appendChild(pol);
+      lado.appendChild(link);
+
+      if (estado === "bloqueado") {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          pol.classList.remove("treme");
+          void pol.offsetWidth;
+          pol.classList.add("treme");
+        });
+      }
+
+      const vazio = document.createElement("div");
+      vazio.className = "vazio";
+      no.append(casa, lado, vazio);
+      caminho.appendChild(no);
+    });
+
+    // ----- Presente final -----
+    const fim = $("final");
+    if (prog >= total) {
+      const carta = document.createElement("div");
+      carta.className = "carta";
+      const h2 = document.createElement("h2");
+      h2.textContent = CONFIG.finalTitulo;
+      carta.appendChild(h2);
+
+      const img = new Image();
+      img.className = "foto-final";
+      img.alt = "";
+      img.src = CONFIG.finalFoto;
+      img.onload = () => carta.insertBefore(img, h2.nextSibling);
+
+      const p = document.createElement("p");
+      p.textContent = CONFIG.finalTexto;
+      const ass = document.createElement("p");
+      ass.className = "assina";
+      ass.textContent = CONFIG.finalAssinatura + " " + CONFIG.seuNome + " ❤️";
+      carta.append(p, ass);
+      fim.appendChild(carta);
+      chuvaDeCoracoes(40);
+
+      const refazer = document.createElement("p");
+      refazer.style.marginTop = "26px";
+      const b = document.createElement("button");
+      b.className = "botao secundario";
+      b.textContent = "Jogar de novo 🔁";
+      b.onclick = () => { setProgresso(0); location.reload(); };
+      refazer.appendChild(b);
+      fim.appendChild(refazer);
+    } else {
+      const c = document.createElement("p");
+      c.className = "cadeado";
+      c.textContent = "🎁 O presente final está esperando no fim do caminho…";
+      fim.appendChild(c);
+    }
+  </script>
+</body>
+</html>
